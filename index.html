@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#06152d">
+  <meta name="description" content="HKing Champions Cup 2027 - منصة إدارة بطولات eFootball">
+  <title>HKing | كأس الأبطال 2027</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">HK</span><span><b>HKING</b><small>CHAMPIONS CUP</small></span></a>
+    <div class="season-pill"><i></i> SEASON 02 · 2027</div>
+  </header>
+  <main class="shell">
+    <section class="hero panel">
+      <div class="hero-copy">
+        <p class="eyebrow">THE NEXT CHAPTER STARTS HERE</p>
+        <h1>كأس <span>الأبطال</span></h1>
+        <p class="hero-sub">الموسم الثاني · 2027</p>
+        <div class="hero-tags"><span>32 لاعباً</span><span>8 مجموعات</span><span>ذهاب وإياب</span></div>
+      </div>
+      <div class="hero-cup" aria-hidden="true"><div class="orbit"></div><div class="cup">🏆</div><div class="cup-glow"></div></div>
+    </section>
+
+    <section class="stats-grid">
+      <article class="stat panel"><span class="stat-icon">♟</span><strong id="playerCount">0/32</strong><small>اللاعبون المسجلون</small></article>
+      <article class="stat panel"><span class="stat-icon">⚽</span><strong id="goalCount">0</strong><small>الأهداف المسجلة</small></article>
+      <article class="stat panel"><span class="stat-icon">🎮</span><strong id="matchCount">0</strong><small>المباريات المسجلة</small></article>
+      <article class="stat panel"><span class="stat-icon">🏆</span><strong>2027</strong><small>الموسم الحالي</small></article>
+    </section>
+
+    <nav class="tabs panel" aria-label="أقسام التطبيق">
+      <button class="tab active" data-tab="overview">الرئيسية</button>
+      <button class="tab" data-tab="players">اللاعبون</button>
+      <button class="tab" data-tab="groups">المجموعات</button>
+      <button class="tab" data-tab="scorers">الهدافون</button>
+      <button class="tab" data-tab="archive">الأرشيف</button>
+    </nav>
+
+    <section id="overview" class="view active">
+      <div class="section-head"><div><p class="eyebrow">TOURNAMENT HUB</p><h2>مركز البطولة</h2></div><span class="live-label"><i></i> موسم جديد</span></div>
+      <div class="feature-grid">
+        <article class="feature panel"><div class="feature-icon">👥</div><h3>إدارة اللاعبين</h3><p>تسجيل اللاعبين وإنشاء بطاقة وأفاتار مميز لكل مشارك.</p><button class="outline-btn" data-go="players">عرض اللاعبين ←</button></article>
+        <article class="feature panel"><div class="feature-icon">📊</div><h3>المجموعات والترتيب</h3><p>8 مجموعات، 4 لاعبين في كل مجموعة، ويتأهل الأول والثاني.</p><button class="outline-btn" data-go="groups">عرض المجموعات ←</button></article>
+        <article class="feature panel"><div class="feature-icon">⚽</div><h3>سجل الهدافين</h3><p>إحصائيات الأهداف وترتيب الهدافين حسب نتائج المباريات.</p><button class="outline-btn" data-go="scorers">عرض الهدافين ←</button></article>
+        <article class="feature panel"><div class="feature-icon">📚</div><h3>أرشيف المواسم</h3><p>حفظ تاريخ البطولات والنتائج والأبطال والجوائز.</p><button class="outline-btn" data-go="archive">فتح الأرشيف ←</button></article>
+      </div>
+      <div class="notice panel"><b>تنبيه إداري</b><p>هذه نسخة واجهة أولية. قبل فتحها للجمهور سنربط قاعدة بيانات سحابية وصلاحيات آمنة بحيث يكون إدخال النتائج للمدير وحده.</p></div>
+    </section>
+
+    <section id="players" class="view">
+      <div class="section-head"><div><p class="eyebrow">SQUAD MANAGEMENT</p><h2>قائمة اللاعبين</h2></div><span class="counter" id="rosterCount">0 / 32</span></div>
+      <div class="admin-bar panel"><div><b>إدارة التسجيل</b><small>إضافة أسماء المشاركين وإنشاء أفاتار تلقائي</small></div><button id="addPlayerBtn" class="primary-btn">＋ إضافة لاعب</button></div>
+      <div id="playerGrid" class="player-grid"><div class="empty panel">لا يوجد لاعبون بعد. أضف أول مشارك للبدء.</div></div>
+    </section>
+
+    <section id="groups" class="view">
+      <div class="section-head"><div><p class="eyebrow">GROUP STAGE</p><h2>المجموعات والترتيب</h2></div><span class="counter">8 GROUPS</span></div>
+      <div class="notice panel"><b>نظام التأهل</b><p>يتأهل صاحبا المركزين الأول والثاني من كل مجموعة إلى دور الـ16. يتم احتساب النقاط: الفوز 3، التعادل 1، الخسارة 0.</p></div>
+      <div id="groupGrid" class="group-grid"></div>
+    </section>
+
+    <section id="scorers" class="view">
+      <div class="section-head"><div><p class="eyebrow">GOLDEN BOOT</p><h2>ترتيب الهدافين</h2></div><span class="counter">TOP SCORERS</span></div>
+      <div class="panel table-wrap"><table><thead><tr><th>#</th><th>اللاعب</th><th>الأهداف</th></tr></thead><tbody id="scorerRows"><tr><td colspan="3" class="muted">سيظهر ترتيب الهدافين بعد تسجيل المباريات.</td></tr></tbody></table></div>
+    </section>
+
+    <section id="archive" class="view">
+      <div class="section-head"><div><p class="eyebrow">HISTORY & LEGACY</p><h2>أرشيف البطولات</h2></div><span class="counter">HALL OF FAME</span></div>
+      <article class="archive-card panel"><div class="archive-year">2027</div><div><b>كأس الأبطال – الموسم الثاني</b><p>الموسم الحالي · 32 لاعباً · قيد الإعداد</p></div><span class="tag-current">الحالي</span></article>
+      <article class="archive-card panel"><div class="archive-year old">2026</div><div><b>كأس الأبطال – الموسم الأول</b><p>يمكن إضافة نتائج وأبطال الموسم السابق من لوحة المدير.</p></div><span class="tag-old">أرشيف</span></article>
+      <div class="notice panel"><b>حفظ التاريخ</b><p>كل موسم سيُحفظ بشكل مستقل مع اللاعبين والنتائج والهدافين وشجرة الأدوار والشهادات.</p></div>
+    </section>
+  </main>
+
+  <footer><span class="brand-mini">HK</span><span>HKING CHAMPIONS CUP</span><small>POWERED BY HKing · 2027</small></footer>
+
+  <dialog id="playerDialog" class="modal">
+    <form id="playerForm" method="dialog">
+      <div class="modal-head"><div><p class="eyebrow">NEW COMPETITOR</p><h2>تسجيل لاعب جديد</h2></div><button type="button" class="close-btn" id="closeDialog">×</button></div>
+      <label for="playerName">اسم اللاعب</label><input id="playerName" maxlength="28" placeholder="اكتب اسم اللاعب..." required>
+      <label for="playerTeam">اسم الفريق (اختياري)</label><input id="playerTeam" maxlength="28" placeholder="اسم الفريق...">
+      <label for="playerGroup">المجموعة</label><select id="playerGroup"><option value="">بدون تحديد</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>H</option></select>
+      <div class="avatar-preview"><div id="avatarPreview" class="avatar">HK</div><span>سيتم إنشاء أفاتار تلقائي بطابع أزرق ونيون.</span></div>
+      <button class="primary-btn full" type="submit">إنشاء بطاقة اللاعب</button>
+    </form>
+  </dialog>
+  <script src="app.js"></script>
+</body>
+</html>
