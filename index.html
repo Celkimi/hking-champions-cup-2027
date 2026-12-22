@@ -5,7 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#071426">
   <title>HKing Champions Cup 2027</title>
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./style.css">  
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="HKing Cup">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+
 </head>
 <body>
 <header class="topbar">
@@ -122,5 +128,18 @@
 </dialog>
 
 <script type="module" src="./app.js"></script>
+  
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", async () => {
+    try {
+      await navigator.serviceWorker.register("./sw.js");
+      console.log("HKing PWA is ready");
+    } catch (error) {
+      console.error("Service Worker error:", error);
+    }
+  });
+}
+</script>
 </body>
 </html>
