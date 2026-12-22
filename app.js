@@ -1,26 +1,36 @@
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, getDocs, addDoc, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { firebaseConfig } from "./firebase-config.js";
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
-const STORAGE_KEY="hking_cc_2027_roster_v1";
-let players=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
-const groups=["A","B","C","D","E","F","G","H"];
-function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(players));render();}
-function initials(name){return name.trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()||"HK";}
-function render(){
-  $("#playerCount").textContent=`${players.length}/32`;$("#rosterCount").textContent=`${players.length} / 32`;
-  $("#matchCount").textContent="0";$("#goalCount").textContent="0";
-  const grid=$("#playerGrid");
-  if(!players.length){grid.innerHTML='<div class="empty panel">لا يوجد لاعبون بعد. أضف أول مشارك للبدء.</div>';}
-  else grid.innerHTML=players.map((p,i)=>`<article class="player-card panel"><div class="avatar" style="--h:${(i*47)%360}">${escapeHtml(p.avatar)}</div><div><b>${escapeHtml(p.name)}</b><small>${escapeHtml(p.team||"لا يوجد فريق")} · ${p.group?`المجموعة ${p.group}`:"لم تحدد المجموعة"}</small></div></article>`).join("");
-  $("#groupGrid").innerHTML=groups.map(g=>{const list=players.filter(p=>p.group===g);return `<article class="group-card panel"><h3>المجموعة ${g}</h3>${list.length?list.map(p=>`<p>◈ ${escapeHtml(p.name)}</p>`).join(""):'<p>لم يتم تعيين لاعبين بعد</p>'}<small class="muted">${list.length}/4 لاعبين</small></article>`}).join("");
-}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function switchTab(id){$$(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));$$(".view").forEach(v=>v.classList.toggle("active",v.id===id));window.scrollTo({top:0,behavior:"smooth"});}
-$$(".tab").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.tab)));
-$$("[data-go]").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.go)));
-const dialog=$("#playerDialog");
-$("#addPlayerBtn").addEventListener("click",()=>{if(players.length>=32){alert("اكتمل العدد: 32 لاعباً.");return;}$("#playerForm").reset();$("#avatarPreview").textContent="HK";dialog.showModal();});
-$("#closeDialog").addEventListener("click",()=>dialog.close());
-$("#playerName").addEventListener("input",e=>$("#avatarPreview").textContent=initials(e.target.value));
-$("#playerForm").addEventListener("submit",e=>{e.preventDefault();const name=$("#playerName").value.trim(),group=$("#playerGroup").value,team=$("#playerTeam").value.trim();if(!name)return;if(players.length>=32){alert("اكتمل العدد.");return;}if(group&&players.filter(p=>p.group===group).length>=4){alert("هذه المجموعة ممتلئة. الحد الأقصى 4 لاعبين.");return;}players.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),name,team,group,avatar:initials(name),goals:0});save();dialog.close();});
-$("#scorerRows").innerHTML='<tr><td colspan="3" class="muted">سيظهر ترتيب الهدافين بعد ربط نظام المباريات وتسجيل مسجلي الأهداف.</td></tr>';
-render();
-if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+const groups="ABCDEFGH".split("");
+let app,auth,db,user=null,adminUid="",current={id:"season-2027-s2",name:"كأس الأبطال 2027",season:"الموسم الثاني",year:2027,players:[],matches:[],createdAt:null};
+const status=t=>$("#statusText").textContent=t;
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function isAdmin(){return !!user && !!adminUid && user.uid===adminUid;}
+function showAdmin(){ $$(".admin-only").forEach(x=>x.classList.toggle("hidden",!isAdmin())); $("#adminOpen").textContent=isAdmin()?"لوحة المشرف ✓":"دخول المشرف"; $("#logout").classList.toggle("hidden",!user); }
+function activeRef(){return doc(db,"tournaments",current.id);}
+async function loadTournament(){const snap=await getDoc(activeRef());if(snap.exists())current={...current,...snap.data()};else if(isAdmin())await setDoc(activeRef(),{...current,createdAt:serverTimestamp()});render();}
+async function saveTournament(){if(!isAdmin())throw Error("غير مصرح: دخول المشرف مطلوب");await setDoc(activeRef(),current,{merge:true});}
+function render(){const p=current.players||[],m=current.matches||[];$("#playerCount").textContent=p.length+"/32";$("#rosterCount").textContent=p.length+" / 32";$("#matchCount").textContent=m.length;$("#goalCount").textContent=m.reduce((a,x)=>a+(+x.homeGoals||0)+(+x.awayGoals||0),0);$("#seasonLabel").textContent=(current.season||"الموسم")+" · "+current.year;
+$("#playerGrid").innerHTML=p.length?p.map(x=>`<article class="player-card panel"><div class="avatar">${esc(x.avatar||x.name.slice(0,2))}</div><div><b>${esc(x.name)}</b><small>${esc(x.team||"")} · ${x.group?"المجموعة "+x.group:"غير محددة"}</small></div>${isAdmin()?`<button class="tiny danger" data-delete="${esc(x.id)}">حذف</button>`:""}</article>`).join(""):'<div class="empty panel">لا يوجد لاعبون مسجلون.</div>';
+$("#groupGrid").innerHTML=groups.map(g=>{let a=p.filter(x=>x.group===g);return `<article class="group-card panel"><h3>المجموعة ${g}</h3>${a.map((x,i)=>`<p>${i+1}. ${esc(x.name)}</p>`).join("")||"<p>بانتظار اللاعبين</p>"}</article>`}).join("");
+$("#scorerList").innerHTML=`<table><thead><tr><th>#</th><th>اللاعب</th><th>الأهداف</th></tr></thead><tbody>${p.slice().sort((a,b)=>(b.goals||0)-(a.goals||0)).map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.name)}</td><td>${x.goals||0}</td></tr>`).join("")||'<tr><td colspan="3">لا توجد بيانات هدافين بعد.</td></tr>'}</tbody></table>`;
+$("#bracketBoard").innerHTML=[["دور الـ16",8],["ربع النهائي",4],["نصف النهائي",2],["النهائي",1],["مباراة المركز الثالث",1]].map(([n,c])=>`<div class="round"><h3>${n}</h3>${Array.from({length:c},(_,i)=>`<article class="match-card"><b>${n} · ${i+1}</b><p>المتأهل / الفريق الأول <span>—</span></p><p>المتأهل / الفريق الثاني <span>—</span></p><small>${n==="مباراة المركز الثالث"?"مباراة واحدة":n==="النهائي"?"مباراة النهائي":"ذهاب وإياب"}</small></article>`).join("")}</div>`).join("");
+$("#archiveList").innerHTML='<div class="archive-card panel"><b>'+esc(current.name)+' – '+esc(current.season)+' '+current.year+'</b><span>البطولة الحالية</span></div>';
+$$("[data-delete]").forEach(b=>b.onclick=()=>deletePlayer(b.dataset.delete));
+showAdmin();}
+async function deletePlayer(id){if(!isAdmin())return;current.players=current.players.filter(x=>x.id!==id);await saveTournament();render();}
+function go(id){$$(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));$$(".view").forEach(v=>v.classList.toggle("active",v.id===id));}
+$$(".tab").forEach(b=>b.onclick=()=>go(b.dataset.tab));$$("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+$("#adminOpen").onclick=()=>$("#authDialog").showModal();$("#closeAuth").onclick=()=>$("#authDialog").close();$("#closePlayer").onclick=()=>$("#playerDialog").close();
+$("#authForm").onsubmit=async e=>{e.preventDefault();$("#authMessage").textContent="جارٍ تسجيل الدخول...";try{await signInWithEmailAndPassword(auth,$("#email").value.trim(),$("#password").value);$("#authMessage").textContent="تم تسجيل الدخول.";$("#authDialog").close();}catch(err){$("#authMessage").textContent="تعذر الدخول: "+err.message;}};
+$("#resetPassword").onclick=async()=>{try{await sendPasswordResetEmail(auth,$("#email").value.trim());$("#authMessage").textContent="إذا كان البريد مسجلاً، ستصلك رسالة استعادة كلمة المرور.";}catch(e){$("#authMessage").textContent="أدخل بريدك الإلكتروني الصحيح أولاً.";}}
+$("#logout").onclick=()=>signOut(auth);
+$("#addPlayer").onclick=()=>{if(!isAdmin())return alert("هذه العملية للمشرف فقط.");$("#playerDialog").showModal();};
+$("#playerForm").onsubmit=async e=>{e.preventDefault();if(!isAdmin())return;const name=$("#playerName").value.trim(),group=$("#playerGroup").value;if(current.players.length>=32)return alert("اكتمل عدد اللاعبين.");if(group&&current.players.filter(p=>p.group===group).length>=4)return alert("المجموعة ممتلئة.");current.players.push({id:crypto.randomUUID(),name,team:$("#playerTeam").value.trim(),group,goals:0,avatar:name.split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase()});try{await saveTournament();render();$("#playerDialog").close();e.target.reset();}catch(err){alert(err.message);}};
+$("#newSeason").onclick=async()=>{if(!isAdmin())return;const name=prompt("اسم البطولة الجديدة؟","كأس الأبطال 2028");if(!name)return;try{const archiveId="archive-"+Date.now();await setDoc(doc(db,"archives",archiveId),{...current,archivedAt:serverTimestamp()});current={id:"season-"+Date.now(),name,season:"موسم جديد",year:new Date().getFullYear(),players:[],matches:[],createdAt:serverTimestamp()};await setDoc(activeRef(),current);await updateDoc(doc(db,"settings","main"),{activeTournamentId:current.id}).catch(()=>{});render();alert("تم أرشفة البطولة السابقة وإنشاء بطولة جديدة.");}catch(e){alert("تعذر إنشاء الموسم: "+e.message);}};
+async function loadArchives(){const q=await getDocs(collection(db,"archives"));$("#seasonCount").textContent=q.size+1;$("#archiveList").innerHTML='<div class="archive-card panel"><b>'+esc(current.name)+' – '+esc(current.season)+' '+current.year+'</b><span>البطولة الحالية</span></div>'+q.docs.map(d=>{let x=d.data();return `<div class="archive-card panel"><b>${esc(x.name)} – ${esc(x.season||"")} ${esc(x.year||"")}</b><span>محفوظة</span></div>`}).join("");}
+function exportImage(type){const c=$("#exportCanvas"),x=c.getContext("2d");let W=c.width,H=c.height,g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,"#06152d");g.addColorStop(.5,"#0b3159");g.addColorStop(1,"#030b19");x.fillStyle=g;x.fillRect(0,0,W,H);x.textAlign="center";x.fillStyle="#72e6ff";x.font="bold 34px Arial";x.fillText("HKING · CHAMPIONS CUP",W/2,100);x.fillStyle="#fff";x.font="bold 62px Arial";x.fillText($("#designTitle").value||current.name,W/2,210);x.fillStyle="#a8dfff";x.font="bold 42px Arial";let label={schedule:"جدول المباريات",groups:"ترتيب المجموعات",bracket:"شجرة البطولة",scorers:"ترتيب الهدافين",poster:"التسجيل مفتوح · 32 لاعباً"}[type];x.fillText(label,W/2,315);let lines=type==="groups"?groups.map(g=>"المجموعة "+g+" : "+current.players.filter(p=>p.group===g).map(p=>p.name).join("، ")):type==="scorers"?current.players.slice().sort((a,b)=>(b.goals||0)-(a.goals||0)).map(p=>p.name+" — "+(p.goals||0)+" هدف"):type==="bracket"?["دور الـ16 · ذهاب وإياب","ربع النهائي · ذهاب وإياب","نصف النهائي · ذهاب وإياب","مباراة المركز الثالث","النهائي"]:type==="poster"?["32 لاعباً","8 مجموعات","يتأهل الأول والثاني","الأدوار الإقصائية ذهاب وإياب"]:($("#designExtra").value||"أضف تفاصيل المباريات هنا").split("\n");x.textAlign="right";x.font="bold 27px Arial";let y=430;for(let line of lines.slice(0,20)){x.fillStyle="#0c2a4b";x.fillRect(90,y-35,900,58);x.fillStyle="#effaff";x.fillText(line,950,y,820);y+=75;}x.textAlign="center";x.fillStyle="#72e6ff";x.font="24px Arial";x.fillText("HKing · 2027",W/2,H-60);let a=document.createElement("a");a.download=`hking-${type}.png`;a.href=c.toDataURL("image/png");a.click();}
+$$("[data-export]").forEach(b=>b.onclick=()=>exportImage(b.dataset.export));
+if(firebaseConfig.apiKey.startsWith("PASTE_")){status("يلزم إدخال إعدادات Firebase في firebase-config.js");$("#authMessage").textContent="أكمل إعداد Firebase أولاً.";}else{app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);onAuthStateChanged(auth,async u=>{user=u;try{const s=await getDoc(doc(db,"settings","main"));adminUid=s.exists()?s.data().adminUid:"";const t=s.exists()?s.data().activeTournamentId:null;if(t)current.id=t;showAdmin();await loadTournament();await loadArchives();status("متصل بـ Firebase");}catch(e){status("تعذر تحميل البيانات: "+e.message);}});}

@@ -1,24 +1,9 @@
 {
   "name": "HKing Champions Cup 2027",
   "short_name": "HKing Cup",
-  "lang": "ar",
-  "dir": "rtl",
   "start_url": "./",
-  "scope": "./",
   "display": "standalone",
-  "background_color": "#061226",
+  "background_color": "#06152d",
   "theme_color": "#06152d",
-  "description": "منصة إدارة كأس الأبطال من HKing",
-  "icons": [
-    {
-      "src": "assets/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "assets/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png"
-    }
-  ]
+  "icons": []
 }
