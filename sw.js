@@ -21,7 +21,9 @@ self.addEventListener("activate", event => {
     caches.keys().then(keys =>
       Promise.all(
         keys
-          .filter(key => key.startsWith("hking-cup-") && key !== CACHE)
+          .filter(key =>
+            key.startsWith("hking-cup-") && key !== CACHE
+          )
           .map(key => caches.delete(key))
       )
     ).then(() => self.clients.claim())
@@ -35,7 +37,9 @@ self.addEventListener("fetch", event => {
   if (
     request.method !== "GET" ||
     url.origin !== self.location.origin
-  ) return;
+  ) {
+    return;
+  }
 
   event.respondWith(
     fetch(request).catch(() => caches.match(request))
