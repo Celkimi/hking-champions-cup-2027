@@ -1,9 +1,9 @@
-// Firebase Web app configuration. Replace values using Firebase Console > Project settings > Your apps.
+
 export const firebaseConfig = {
-  apiKey: "PASTE_YOUR_FIREBASE_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.appspot.com",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_FIREBASE_APP_ID"
+  apiKey: "AIzaSyA7uT9jvgj3L8cAdJWWG7XxUm0z5DNGXPM",
+  authDomain: "hking-champions-cup-2027.firebaseapp.com",
+  projectId: "hking-champions-cup-2027",
+  storageBucket: "hking-champions-cup-2027.firebasestorage.app",
+  messagingSenderId: "860336550356",
+  appId: "1:860336550356:web:ced922c4c37c08810d2641"
 };
