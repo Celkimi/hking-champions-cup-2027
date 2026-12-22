@@ -1,25 +1,126 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#06152d"><title>HKing | كأس الأبطال 2027</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css">
-</head><body>
-<header class="topbar"><a class="brand" href="#"><span class="brand-mark">HK</span><span><b>HKING</b><small>CHAMPIONS CUP</small></span></a><span class="season-pill" id="seasonLabel">SEASON 02 · 2027</span><button id="adminOpen" class="ghost">دخول المشرف</button></header>
-<main class="shell">
-<section class="hero panel"><div><p class="eyebrow">THE NEXT CHAPTER STARTS HERE</p><h1>كأس <span>الأبطال</span></h1><p class="hero-sub">الموسم الثاني · 2027</p><div class="hero-tags"><span>32 لاعباً</span><span>8 مجموعات</span><span>ذهاب وإياب</span></div></div><div class="hero-cup">🏆</div></section>
-<section class="stats-grid"><article class="stat panel"><strong id="playerCount">0/32</strong><small>اللاعبون</small></article><article class="stat panel"><strong id="matchCount">0</strong><small>المباريات المسجلة</small></article><article class="stat panel"><strong id="goalCount">0</strong><small>الأهداف</small></article><article class="stat panel"><strong id="seasonCount">1</strong><small>المواسم المحفوظة</small></article></section>
-<nav class="tabs panel"><button class="tab active" data-tab="home">الرئيسية</button><button class="tab" data-tab="players">اللاعبون</button><button class="tab" data-tab="groups">المجموعات</button><button class="tab" data-tab="bracket">شجرة البطولة</button><button class="tab" data-tab="scorers">الهدافون</button><button class="tab" data-tab="archive">الأرشيف</button><button class="tab" data-tab="studio">استوديو التصاميم</button></nav>
-<section id="home" class="view active"><div class="section-head"><h2>مركز البطولة</h2><span id="statusText" class="muted">جارٍ الاتصال...</span></div><div class="feature-grid"><article class="feature panel"><h3>🏆 شجرة البطولة</h3><p>دور الـ16، ربع النهائي، نصف النهائي، النهائي ومباراة المركز الثالث.</p><button class="outline-btn" data-go="bracket">عرض الشجرة ←</button></article><article class="feature panel"><h3>📦 أرشيف المواسم</h3><p>كل بطولة محفوظة مستقلة مع لاعبيها ونتائجها.</p><button class="outline-btn" data-go="archive">عرض الأرشيف ←</button></article></div><div class="notice panel"><b>منصة مشاهدة عامة</b><p>يمكن للجميع الاطلاع. الإضافة والتعديل متاحان لحساب المشرف المعتمد فقط.</p></div></section>
-<section id="players" class="view"><div class="section-head"><h2>قائمة اللاعبين</h2><span id="rosterCount">0 / 32</span></div><div class="admin-bar panel"><b>إدارة التسجيل</b><button id="addPlayer" class="primary-btn admin-only">＋ إضافة لاعب</button></div><div id="playerGrid" class="player-grid"></div></section>
-<section id="groups" class="view"><div class="section-head"><h2>المجموعات والترتيب</h2></div><div id="groupGrid" class="group-grid"></div></section>
-<section id="bracket" class="view"><div class="section-head"><div><p class="eyebrow">KNOCKOUT STAGE</p><h2>شجرة البطولة</h2></div><span class="counter">16 QUALIFIERS</span></div><div class="notice panel">يتأهل الأول والثاني من كل مجموعة. الأدوار الإقصائية ذهاب وإياب، مع مباراة لتحديد المركز الثالث.</div><div id="bracketBoard" class="bracket-board"></div></section>
-<section id="scorers" class="view"><div class="section-head"><h2>ترتيب الهدافين</h2></div><div id="scorerList" class="panel table-wrap"></div></section>
-<section id="archive" class="view"><div class="section-head"><h2>أرشيف البطولات</h2><button id="newSeason" class="primary-btn admin-only">＋ إنشاء بطولة جديدة</button></div><p class="muted">إنشاء بطولة جديدة يحفظ نسخة كاملة من البطولة الحالية قبل فتح موسم جديد.</p><div id="archiveList"></div></section>
-<section id="studio" class="view"><div class="section-head"><h2>استوديو تصاميم البطولة</h2></div><div class="studio panel"><label>عنوان التصميم<input id="designTitle" value="كأس الأبطال 2027"></label><label>تفاصيل إضافية<textarea id="designExtra" rows="4" placeholder="اكتب تفاصيل جدول المباريات أو ملاحظات التصميم..."></textarea></label><div class="studio-actions"><button data-export="schedule">تحميل جدول المباريات PNG</button><button data-export="groups">تحميل ترتيب المجموعات PNG</button><button data-export="bracket">تحميل شجرة البطولة PNG</button><button data-export="scorers">تحميل الهدافين PNG</button><button data-export="poster">تحميل منشور البطولة PNG</button></div></div></section>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071426">
+  <title>HKing Champions Cup 2027</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#"><span class="brand-mark">H</span><span>HKING <small>CHAMPIONS CUP</small></span></a>
+  <nav>
+    <button class="tab active" data-tab="home">الرئيسية</button>
+    <button class="tab" data-tab="players">اللاعبون</button>
+    <button class="tab" data-tab="matches">المباريات</button>
+    <button class="tab" data-tab="groups">المجموعات</button>
+    <button class="tab" data-tab="bracket">شجرة البطولة</button>
+    <button class="tab" data-tab="awards">الشهادات</button>
+    <button class="tab" data-tab="archives">الأرشيف</button>
+  </nav>
+  <div class="top-actions"><button id="adminOpen" class="btn outline">دخول المشرف</button><button id="logout" class="btn danger hidden">خروج</button></div>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <div class="hero-copy"><span class="eyebrow">الموسم الثاني · 2027</span><h1 id="heroTitle">كأس الأبطال 2027</h1>
+      <p>منصة البطولة الرسمية — تابع اللاعبين والنتائج والترتيب حتى منصة التتويج.</p>
+      <div class="hero-actions"><button class="btn primary" data-go="matches">عرض المباريات</button><button class="btn outline" data-go="groups">ترتيب المجموعات</button></div>
+    </div>
+    <div class="trophy">🏆</div>
+  </section>
+
+  <div class="status-line"><span id="statusText">جارٍ الاتصال بـ Firebase...</span><span id="seasonLabel">الموسم الثاني · 2027</span></div>
+
+  <section id="home" class="view active">
+    <div class="section-head"><div><span class="eyebrow">نظرة عامة</span><h2>إحصائيات البطولة</h2></div><button class="btn outline admin-only hidden" id="newSeason">＋ بطولة جديدة</button></div>
+    <div class="stats-grid">
+      <article class="stat panel"><span>اللاعبون</span><strong id="playerCount">0/32</strong><small>الحد الأقصى 32 لاعباً</small></article>
+      <article class="stat panel"><span>المباريات</span><strong id="matchCount">0</strong><small>مباريات مسجلة</small></article>
+      <article class="stat panel"><span>الأهداف</span><strong id="goalCount">0</strong><small>إجمالي الأهداف</small></article>
+      <article class="stat panel"><span>المواسم</span><strong id="seasonCount">1</strong><small>الحالي + الأرشيف</small></article>
+    </div>
+    <div class="two-col">
+      <article class="panel pad"><div class="section-head"><h2>آخر المباريات</h2><button class="text-btn" data-go="matches">عرض الكل ←</button></div><div id="recentMatches" class="stack-list"></div></article>
+      <article class="panel pad"><div class="section-head"><h2>ترتيب الهدافين</h2><button class="text-btn" data-go="groups">التفاصيل ←</button></div><div id="topScorers" class="stack-list"></div></article>
+    </div>
+  </section>
+
+  <section id="players" class="view">
+    <div class="section-head"><div><span class="eyebrow">قائمة المشاركين</span><h2>اللاعبون</h2></div><button class="btn primary admin-only hidden" id="addPlayer">＋ إضافة لاعب</button></div>
+    <div class="toolbar"><span id="rosterCount">0 / 32</span><button class="btn outline" data-export="players">تحميل قائمة اللاعبين PNG</button></div>
+    <div id="playerGrid" class="player-grid"></div>
+  </section>
+
+  <section id="matches" class="view">
+    <div class="section-head"><div><span class="eyebrow">المواجهات والنتائج</span><h2>جدول المباريات</h2></div><button class="btn primary admin-only hidden" id="addMatch">＋ إضافة مباراة</button></div>
+    <div class="toolbar"><button class="btn outline" data-export="schedule">تحميل جدول المباريات PNG</button><span class="muted">تسجيل النتائج متاح للمشرف فقط</span></div>
+    <div id="matchList" class="match-list"></div>
+  </section>
+
+  <section id="groups" class="view">
+    <div class="section-head"><div><span class="eyebrow">مرحلة المجموعات</span><h2>ترتيب المجموعات</h2></div><button class="btn outline" data-export="groups">تحميل الترتيب PNG</button></div>
+    <div id="groupGrid" class="groups-grid"></div>
+    <article class="panel pad"><div class="section-head"><h2>ترتيب الهدافين</h2><button class="btn outline" data-export="scorers">تحميل الهدافين PNG</button></div><div id="scorerList"></div></article>
+  </section>
+
+  <section id="bracket" class="view">
+    <div class="section-head"><div><span class="eyebrow">الأدوار الإقصائية</span><h2>شجرة البطولة</h2></div><button class="btn outline" data-export="bracket">تحميل الشجرة PNG</button></div>
+    <p class="muted">تُملأ المواجهات تلقائياً من أفضل لاعبي المجموعات عند اكتمال النتائج. ويمكن للمشرف تعديل مباريات الأدوار الإقصائية يدوياً.</p>
+    <button class="btn primary admin-only hidden" id="generateBracket">توليد دور الـ16 من ترتيب المجموعات</button><div id="bracketBoard" class="bracket-board"></div>
+  </section>
+
+  <section id="awards" class="view">
+    <div class="section-head"><div><span class="eyebrow">التكريم</span><h2>الشهادات</h2></div></div>
+    <article class="panel pad certificate-tools">
+      <label>اسم اللاعب / الفائز<input id="certName" placeholder="اكتب الاسم"></label>
+      <label>نوع الشهادة<select id="certType"><option value="participation">شهادة مشاركة</option><option value="winner">بطل البطولة</option><option value="runner">المركز الثاني</option><option value="third">المركز الثالث</option><option value="topscorer">أفضل هداف</option></select></label>
+      <label>توقيع / اسم المنظم<input id="certSigner" value="إدارة HKing Champions Cup"></label>
+      <button class="btn primary" id="makeCertificate">إنشاء وتحميل الشهادة PNG</button>
+    </article>
+    <div class="certificate-preview" id="certificatePreview"><span>HKING · CHAMPIONS CUP</span><h2>شهادة تقدير</h2><p>تُنشأ الشهادة بعد إدخال الاسم واختيار نوعها.</p><b>2027</b></div>
+  </section>
+
+  <section id="archives" class="view">
+    <div class="section-head"><div><span class="eyebrow">المواسم السابقة</span><h2>أرشيف البطولات</h2></div></div>
+    <div id="archiveList" class="archive-list"></div>
+  </section>
 </main>
-<footer>HKING CHAMPIONS CUP · 2027</footer>
-<dialog id="authDialog" class="modal"><form id="authForm"><h2>دخول المشرف</h2><p class="muted">الدخول لحساب المشرف المعتمد فقط.</p><label>البريد الإلكتروني<input id="email" type="email" autocomplete="username" required></label><label>كلمة المرور<input id="password" type="password" autocomplete="current-password" required></label><button class="primary-btn" type="submit">تسجيل الدخول</button><button id="resetPassword" type="button" class="outline-btn">نسيت كلمة المرور؟</button><button id="logout" type="button" class="outline-btn hidden">تسجيل الخروج</button><button id="closeAuth" type="button" class="ghost">إغلاق</button><p id="authMessage" class="muted"></p></form></dialog>
-<dialog id="playerDialog" class="modal"><form id="playerForm"><h2>إضافة لاعب</h2><label>اسم اللاعب<input id="playerName" maxlength="35" required></label><label>الفريق<input id="playerTeam" maxlength="35"></label><label>المجموعة<select id="playerGroup"><option value="">بدون تحديد</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>H</option></select></label><button class="primary-btn" type="submit">حفظ اللاعب</button><button id="closePlayer" type="button" class="ghost">إلغاء</button></form></dialog>
-<canvas id="exportCanvas" width="1080" height="1350" hidden></canvas>
-<script type="module" src="app.js"></script></body></html>
+
+<footer><span>HKING · CHAMPIONS CUP</span><span>2027</span></footer>
+
+<dialog id="authDialog" class="dialog">
+  <form id="authForm" class="dialog-card">
+    <button type="button" class="dialog-close" id="closeAuth">×</button><span class="eyebrow">منطقة الإدارة</span><h2>دخول المشرف</h2>
+    <label>البريد الإلكتروني<input id="email" type="email" required autocomplete="username"></label>
+    <label>كلمة المرور<input id="password" type="password" required autocomplete="current-password"></label>
+    <button class="btn primary full" type="submit">تسجيل الدخول</button><button type="button" class="text-btn" id="resetPassword">نسيت كلمة المرور؟</button><p id="authMessage" class="message"></p>
+  </form>
+</dialog>
+
+<dialog id="playerDialog" class="dialog">
+  <form id="playerForm" class="dialog-card">
+    <button type="button" class="dialog-close" id="closePlayer">×</button><h2>إضافة لاعب</h2>
+    <label>اسم اللاعب<input id="playerName" required maxlength="50"></label>
+    <label>الفريق / النادي<input id="playerTeam" maxlength="50"></label>
+    <label>المجموعة<select id="playerGroup"><option value="">بدون مجموعة</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>H</option></select></label>
+    <button class="btn primary full" type="submit">حفظ اللاعب</button>
+  </form>
+</dialog>
+
+<dialog id="matchDialog" class="dialog">
+  <form id="matchForm" class="dialog-card">
+    <button type="button" class="dialog-close" id="closeMatch">×</button><h2 id="matchDialogTitle">إضافة مباراة</h2><input id="matchId" type="hidden">
+    <label>المرحلة<select id="matchStage"><option value="المجموعات">المجموعات</option><option value="دور الـ16">دور الـ16</option><option value="ربع النهائي">ربع النهائي</option><option value="نصف النهائي">نصف النهائي</option><option value="مباراة المركز الثالث">مباراة المركز الثالث</option><option value="النهائي">النهائي</option></select></label>
+    <label>المجموعة (إن وجدت)<select id="matchGroup"><option value="">—</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>H</option></select></label>
+    <div class="form-row"><label>الفريق الأول<select id="matchHome" required></select></label><label>الفريق الثاني<select id="matchAway" required></select></label></div>
+    <div class="form-row"><label>أهداف الأول<input id="homeGoals" type="number" min="0" max="99" placeholder="—"></label><label>أهداف الثاني<input id="awayGoals" type="number" min="0" max="99" placeholder="—"></label></div>
+    <label>التاريخ والوقت<input id="matchDate" type="datetime-local"></label>
+    <button class="btn primary full" type="submit">حفظ المباراة / النتيجة</button>
+  </form>
+</dialog>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,23 +1,27 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
     function isAdmin() {
-      return request.auth != null
-        && exists(/databases/$(database)/documents/settings/main)
-        && request.auth.uid == get(/databases/$(database)/documents/settings/main).data.adminUid;
+      return signedIn()
+        && get(/databases/$(database)/documents/settings/main).data.adminUid == request.auth.uid;
     }
-    match /settings/{docId} {
+
+    // الإعدادات قابلة للقراءة لتحديد البطولة النشطة، ولا تُعدّل من الواجهة.
+    match /settings/{document} {
       allow read: if true;
       allow write: if isAdmin();
     }
+
+    // الزوار يقرؤون بيانات البطولات، والمشرف وحده ينشئها ويعدّلها.
     match /tournaments/{tournamentId} {
       allow read: if true;
       allow create, update, delete: if isAdmin();
     }
+
     match /archives/{archiveId} {
       allow read: if true;
       allow create, update, delete: if isAdmin();
     }
-    match /{document=**} { allow read, write: if false; }
   }
 }

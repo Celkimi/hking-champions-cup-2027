@@ -1,39 +1,44 @@
-HKing Firebase Release — تعليمات التركيب
+HKing Champions Cup 2027 — خطوات التركيب
 
-مهم: هذه حزمة تطبيق كاملة بديلة. ارفع الملفات إلى جذر مستودع GitHub مع استبدال index.html وapp.js وstyle.css وإضافة بقية الملفات. احتفظ بنسخة احتياطية من النسخة الحالية قبل الاستبدال.
+1) ارفع جميع الملفات في هذا المجلد إلى جذر مستودع GitHub الذي يستضيف الموقع:
+   index.html
+   style.css
+   app.js
+   firebase-config.js
+   firestore.rules
 
-1) أنشئ مشروعاً في https://console.firebase.google.com/
-2) Project settings > General > Your apps > Web app، أنشئ تطبيق Web وانسخ إعدادات firebaseConfig إلى firebase-config.js (استبدل القيم الوهمية فقط).
-3) Authentication > Get started > Sign-in method: فعّل Email/Password.
-4) Authentication > Users > Add user: أنشئ حساب بريدك وكلمة مرورك. لا ترسل كلمة المرور لأحد.
-5) Firestore Database > Create database. اختر وضع Production.
-6) Firestore > Rules: الصق محتوى firestore.rules وانشره.
-7) Storage > Get started، ثم Rules: الصق storage.rules وانشرها.
-8) بعد إنشاء حساب المشرف، افتح Authentication > Users وانسخ User UID الخاص بحسابك.
-9) Firestore > Data: أنشئ collection باسم settings، ثم document ID اسمه main، وأضف field:
-   adminUid (string) = ألصق UID الخاص بك.
-   activeTournamentId (string) = season-2027-s2
-10) Firestore > Data: أنشئ collection tournaments، document ID season-2027-s2. الحقول:
-   name (string) = كأس الأبطال 2027
-   season (string) = الموسم الثاني
-   year (number) = 2027
-   players (array) = []
-   matches (array) = []
-11) في Firebase Authentication > Settings > Authorized domains، أضف celkimi.github.io إذا لم يكن موجوداً.
-12) افتح GitHub Pages بعد نشر الملفات.
+2) Firebase Authentication:
+   - افتح Firebase Console > Authentication > Sign-in method.
+   - فعّل Email/Password.
+   - من Users أنشئ مستخدم المشرف بالبريد وكلمة المرور.
+   - انسخ UID الخاص بالمستخدم.
 
-الأمان:
-- لا تضع كلمة المرور أو Service Account JSON في GitHub.
-- لا تضع Firebase Admin SDK أو مفاتيح الخدمة داخل ملفات الواجهة.
-- Firestore Rules تقرأ adminUid من settings/main، ولا تمنح الكتابة إلا لحساب UID المطابق.
-- لا تسمح بإنشاء مستخدمين جدد من التطبيق؛ الحساب ينشأ يدوياً من Firebase Console.
-- قراءة بيانات البطولة والأرشيف عامة، والكتابة للمشرف فقط.
-- Storage Rules تستخدم تكامل Firestore للوصول إلى adminUid؛ تأكد من تفعيل ربط Firebase Storage مع Firestore كما تطلبه Firebase عند النشر.
+3) Firestore:
+   - افتح collection باسم settings إن لم تكن موجودة.
+   - أنشئ document ID باسم main.
+   - أضف:
+       adminUid (string) = UID المستخدم الذي نسخته
+       activeTournamentId (string) = season-2027-s2
+   - لا تغيّر أسماء الحقول.
 
-حدود هذه النسخة:
-- واجهة تسجيل دخول المشرف واستعادة كلمة المرور حقيقية عبر Firebase Authentication.
-- بيانات البطولة واللاعبين والأرشيف تحفظ في Firestore.
-- شجرة البطولة تعرض هيكل الأدوار، لكنها لا تحسب التأهل أو نتائج الذهاب والإياب تلقائياً بعد.
-- استوديو الصور ينشئ PNG من البيانات المتاحة حالياً؛ جدول المباريات يستخدم النص اليدوي.
-- إدارة نتائج المباريات التفصيلية، الأهداف، الشهادات، الصور المرفوعة، والأفاتارات تحتاج ربط واجهاتها التالية ببيانات Firestore.
-- قبل استبدال ملفات النسخة الحالية، احتفظ بنسخة محلية منها.
+4) Firestore Rules:
+   - افتح Firestore Database > Rules.
+   - استبدل القواعد الحالية بمحتوى firestore.rules ثم اضغط Publish.
+   - لا تستخدم Test mode في النشر.
+
+5) أنشئ/تحقق من وثيقة البطولة:
+   - collection: tournaments
+   - document ID: season-2027-s2
+   - يمكنك تركها فارغة؛ الموقع ينشئها عند دخول المشرف أول مرة.
+
+6) GitHub Pages:
+   - تأكد أن الملفات في جذر الفرع main.
+   - انتظر إعادة النشر ثم افتح رابط الموقع.
+
+ملاحظات مهمة:
+- Firebase Storage غير مطلوب لهذا الإصدار؛ تنزيل صور PNG يتم داخل المتصفح، ولذلك لا تحتاج لترقية خطة Spark من أجل الصور.
+- apiKey الخاص بتطبيق الويب ليس كلمة مرور. حماية البيانات تعتمد على Authentication وقواعد Firestore.
+- لا تضع كلمة مرور المشرف داخل ملفات الموقع.
+- هذا الإصدار يخزن بيانات اللاعبين والمباريات داخل وثيقة البطولة. إذا كبرت البطولة لاحقاً، يمكن نقلها إلى مجموعات فرعية.
+- يمكن للمشرف توليد مواجهات دور الـ16 من أول وثاني كل مجموعة بعد اكتمال ترتيب المجموعات. ترتيب المواجهات: A1 ضد B2، B1 ضد A2، وهكذا.
+مباريات ربع النهائي ونصف النهائي والنهائي تُضاف من لوحة المشرف بعد تحديد المتأهلين؛ لا يتم تمرير المتأهلين تلقائياً.

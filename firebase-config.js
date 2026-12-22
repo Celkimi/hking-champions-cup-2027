@@ -1,4 +1,5 @@
-
+// إعدادات تطبيق Firebase Web
+// القيم أدناه مأخوذة من إعدادات تطبيقك الظاهرة في Firebase Console.
 export const firebaseConfig = {
   apiKey: "AIzaSyA7uT9jvgj3L8cAdJWWG7XxUm0z5DNGXPM",
   authDomain: "hking-champions-cup-2027.firebaseapp.com",
