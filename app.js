@@ -23,6 +23,59 @@ const isAdmin = () => !!user && !!adminUid && user.uid === adminUid;
 const activeRef = () => doc(db, "tournaments", current.id);
 const uid = () => crypto.randomUUID();
 
+// أفاتار كرتوني مولّد محلياً؛ لا يحتاج إلى خدمة خارجية أو رفع صور.
+function avatarData(seed) {
+  const value = String(seed || "hking-player");
+  let hash = 2166136261;
+  for (let i = 0; i < value.length; i++) {
+    hash ^= value.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  const n = (max, offset = 0) => (Math.abs(hash + offset * 2654435761) >>> 0) % max;
+  const skins = ["#f3c49b", "#d99a70", "#b87550", "#8d563d", "#f0d0ad"];
+  const hairs = ["#171923", "#38251e", "#6b422b", "#d2a34e", "#252b3c", "#a94f35"];
+  const shirts = ["#087eae", "#1646a0", "#12a6a6", "#713fc0", "#d34c68", "#e08b28"];
+  const skin = skins[n(skins.length, 1)];
+  const hair = hairs[n(hairs.length, 2)];
+  const shirt = shirts[n(shirts.length, 3)];
+  const hairStyle = n(4, 4);
+  const hairShape = [
+    '<path d="M30 49 Q28 12 64 12 Q101 12 98 52 L89 43 Q85 27 65 28 Q44 27 39 47Z"/>',
+    '<path d="M29 52 Q24 15 63 13 Q105 12 99 55 Q89 37 77 35 Q55 45 39 36Z"/>',
+    '<path d="M31 48 Q30 14 64 12 Q94 13 98 45 L91 39 Q82 24 67 27 Q48 26 38 43Z"/>',
+    '<path d="M30 49 Q27 16 63 12 Q101 11 99 49 L91 38 Q77 32 66 25 Q49 36 38 43Z"/>'
+  ][hairStyle];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#123d68"/><stop offset="1" stop-color="#071426"/></linearGradient>
+    <linearGradient id="shirt" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${shirt}"/><stop offset="1" stop-color="#10243e"/></linearGradient>
+    <radialGradient id="face" cx=".35" cy=".25" r=".8"><stop stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#6b3020" stop-opacity=".12"/></radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8df1ff"/><stop offset="1" stop-color="#197bbd"/></linearGradient>
+  </defs>
+  <circle cx="64" cy="64" r="62" fill="url(#bg)"/>
+  <circle cx="64" cy="64" r="59" fill="none" stroke="url(#rim)" stroke-width="2.5"/>
+  <path d="M13 128 Q18 91 48 88 L80 88 Q110 92 115 128Z" fill="url(#shirt)"/>
+  <path d="M49 85 L64 104 L79 85" fill="${skin}"/>
+  <path d="M53 91 L64 106 L75 91 L70 88 L58 88Z" fill="#eafaff" opacity=".9"/>
+  <rect x="47" y="73" width="34" height="27" rx="13" fill="${skin}"/>
+  <ellipse cx="64" cy="55" rx="31" ry="36" fill="${skin}"/>
+  <ellipse cx="64" cy="55" rx="31" ry="36" fill="url(#face)"/>
+  <path d="${hairShape}" fill="${hair}"/>
+  <path d="M43 57 Q49 52 56 56" fill="none" stroke="#34231e" stroke-width="3" stroke-linecap="round"/>
+  <path d="M72 56 Q80 52 86 57" fill="none" stroke="#34231e" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="51" cy="62" rx="3.2" ry="4" fill="#172538"/>
+  <ellipse cx="78" cy="62" rx="3.2" ry="4" fill="#172538"/>
+  <circle cx="52" cy="61" r="1" fill="#fff"/><circle cx="79" cy="61" r="1" fill="#fff"/>
+  <path d="M64 63 L61 73 Q64 76 68 73" fill="none" stroke="#9b5e48" stroke-width="2" stroke-linecap="round"/>
+  <path d="M54 81 Q64 88 75 80" fill="none" stroke="#7d3e39" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M35 48 Q29 55 34 66" fill="none" stroke="${hair}" stroke-width="7" stroke-linecap="round"/>
+  <path d="M93 48 Q99 55 94 66" fill="none" stroke="${hair}" stroke-width="7" stroke-linecap="round"/>
+  <path d="M20 112 Q64 97 108 112" fill="none" stroke="#8df1ff" stroke-opacity=".25" stroke-width="2"/>
+  <circle cx="100" cy="25" r="4" fill="#8df1ff" opacity=".85"/>
+</svg>`;
+  return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+}
+
 function showAdmin() {
   $$(".admin-only").forEach(x => x.classList.toggle("hidden", !isAdmin()));
   const open = $("#adminOpen"); if (open) open.textContent = isAdmin() ? "لوحة المشرف ✓" : "دخول المشرف";
@@ -97,7 +150,7 @@ function render() {
   put("#seasonLabel", (current.season || "الموسم") + " · " + current.year);
 
   const players = $("#playerGrid");
-  if (players) players.innerHTML = p.length ? p.map(x => `<article class="player-card panel"><div class="avatar">${esc(x.avatar || x.name.slice(0,2))}</div><div><b>${esc(x.name)}</b><small>${esc(x.team||"")} · ${x.group?"المجموعة "+esc(x.group):"غير محددة"}</small></div>${isAdmin()?`<button class="tiny" data-delete-player="${esc(x.id)}">حذف</button>`:""}</article>`).join("") : '<div class="panel pad">لا يوجد لاعبون مسجلون.</div>';
+  if (players) players.innerHTML = p.length ? p.map(x => `<article class="player-card panel"><div class="avatar avatar-3d" style="overflow:hidden;flex:none"><img src="${avatarData(x.avatarSeed || x.id || x.name)}" alt="أفاتار ${esc(x.name)}" loading="lazy" style="display:block;width:100%;height:100%;object-fit:cover;border-radius:50%"></div><div><b>${esc(x.name)}</b><small>${esc(x.team||"")} · ${x.group?"المجموعة "+esc(x.group):"غير محددة"}</small></div>${isAdmin()?`<button class="tiny" data-delete-player="${esc(x.id)}">حذف</button>`:""}</article>`).join("") : '<div class="panel pad">لا يوجد لاعبون مسجلون.</div>';
   ["#matchHome","#matchAway"].forEach(id => { const el=$(id); if(el) el.innerHTML=p.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join(""); });
   const matchList=$("#matchList");
   if(matchList) matchList.innerHTML=m.length ? m.slice().sort((a,b)=>(a.date||"").localeCompare(b.date||"")).map(matchHTML).join("") : '<div class="panel pad">لا توجد مباريات حتى الآن.</div>';
@@ -140,7 +193,8 @@ $("#playerForm")?.addEventListener("submit",async e=>{
   const name=$("#playerName").value.trim(), group=$("#playerGroup").value;
   if(!name)return;
   if(group && current.players.filter(x=>x.group===group).length>=4)return alert("المجموعة ممتلئة (4 لاعبين).");
-  current.players.push({id:uid(),name,team:$("#playerTeam")?.value.trim()||"",group,goals:0,avatar:name.split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase()});
+  const playerId=uid();
+  current.players.push({id:playerId,name,team:$("#playerTeam")?.value.trim()||"",group,goals:0,avatarSeed:playerId});
   try{await saveTournament();render();$("#playerDialog")?.close();e.target.reset();}catch(err){alert(err.message);}
 });
 async function deletePlayer(id){
